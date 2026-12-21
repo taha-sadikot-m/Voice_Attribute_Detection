@@ -6,3 +6,6 @@ venv/
 .pytest_cache/
 .DS_Store
 *.egg-info/
+eval_data/
+eval_lang_data/
+eval_results/*.csv

@@ -21,3 +21,9 @@ class AnalyzeResponse(BaseModel):
     language: Attribute = Field(default_factory=Attribute)
     processing_ms: int = 0
     audio_quality: str = "insufficient"  # good | degraded | insufficient
+
+
+class StreamAnalyzeResponse(AnalyzeResponse):
+    chunk_index: int = 0
+    duration_s: float = 0.0
+    is_final: bool = False

@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Caller Attribute Inference</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fef2f2;
+      --good-bg: #ecfdf5;
+      --good-fg: #047857;
+      --good-border: #a7f3d0;
+      --deg-bg: #fffbeb;
+      --deg-fg: #b45309;
+      --deg-border: #fde68a;
+      --ins-bg: #fef2f2;
+      --ins-fg: #b91c1c;
+      --ins-border: #fecaca;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 2rem 1.25rem 3rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .title-group p {
+      margin: 0.35rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.8rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--good-fg);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .privacy-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 700px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.9rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.65rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.6rem 1.05rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+    }
+
+    button:active:not(:disabled) { transform: translateY(1px); }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    button.primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    button.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+    button.danger:hover:not(:disabled) { background: var(--danger-hover); }
+
+    button.ghost {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--text);
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .timer-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+    }
+
+    .timer-pill.recording {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .meter-track {
+      margin-top: 0.9rem;
+      height: 8px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #2563eb);
+      transition: width 0.08s linear;
+    }
+
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      margin-bottom: 0.85rem;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dropzone p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .dropzone strong {
+      color: var(--primary);
+    }
+
+    .file-meta {
+      margin-top: 0.35rem;
+      font-size: 0.82rem;
+      color: var(--text);
+      font-weight: 500;
+      word-break: break-all;
+    }
+
+    input[type="file"] { display: none; }
+
+    .preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+      padding: 0.9rem 1.25rem;
+    }
+
+    .preview-bar audio {
+      flex: 1;
+      min-width: 240px;
+      height: 36px;
+    }
+
+    .status-line {
+      min-height: 1.4rem;
+      margin: 0.25rem 0 1rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .status-line.error { color: var(--danger); }
+
+    #resultCard { display: none; }
+
+    .result-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.15rem;
+    }
+
+    .meta-pills {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 650;
+      text-transform: capitalize;
+      border: 1px solid transparent;
+    }
+
+    .q-good { background: var(--good-bg); color: var(--good-fg); border-color: var(--good-border); }
+    .q-degraded { background: var(--deg-bg); color: var(--deg-fg); border-color: var(--deg-border); }
+    .q-insufficient { background: var(--ins-bg); color: var(--ins-fg); border-color: var(--ins-border); }
+
+    .latency-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .attr-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+
+    @media (max-width: 700px) {
+      .attr-grid { grid-template-columns: 1fr; }
+    }
+
+    .attr-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      background: var(--bg);
+    }
+
+    .attr-box.primary-attr {
+      background: #f8faff;
+      border-color: #bfdbfe;
+    }
+
+    .attr-label {
+      font-size: 0.78rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .attr-value-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .attr-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      text-transform: capitalize;
+      color: var(--text);
+    }
+
+    .attr-box:not(.primary-attr) .attr-value {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+
+    .attr-conf {
+      font-size: 0.9rem;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    .bar-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+      margin-top: 0.65rem;
+    }
+
+    .bar-fill {
+      background: var(--primary);
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .contact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    details {
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    pre {
+      margin: 0.65rem 0 0;
+      background: var(--surface-subtle);
+      color: var(--text);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Caller Attribute Inference</h1>
+        <p>Infer caller gender, age bracket, and audio quality in real time from raw speech.</p>
+      </div>
+      <div class="privacy-pill" title="Uploaded audio is processed in memory and discarded after the request.">
+        <span class="privacy-dot"></span>
+        In-memory only · No audio stored
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Record Microphone</h2>
+          <span class="tag">Batch or Live WS</span>
+        </div>
+        <div class="controls">
+          <button id="recBtn" class="primary">Start Recording</button>
+          <button id="stopBtn" class="danger" disabled>Stop &amp; Analyze</button>
+          <span id="recTimer" class="timer-pill">0.0s</span>
+        </div>
+        <div class="controls" style="margin-top:0.65rem;">
+          <button id="wsStartBtn" type="button">Live Stream (WS)</button>
+          <button id="wsStopBtn" class="danger" type="button" disabled>Stop Stream</button>
+        </div>
+        <div class="meter-track" aria-label="Microphone level">
+          <div id="micMeter" class="meter-fill"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Upload Audio Clip</h2>
+          <span class="tag">WAV · MP3 · OGG · M4A</span>
+        </div>
+        <div id="dropzone" class="dropzone" tabindex="0">
+          <p><strong>Click to browse</strong> or drag and drop an audio file</p>
+          <div id="fileMeta" class="file-meta">No file selected</div>
+        </div>
+        <input id="fileInput" type="file" accept="audio/*" />
+        <div class="controls">
+          <button id="uploadBtn" class="primary" disabled>Analyze File</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="previewCard" class="card preview-bar">
+      <span class="tag" id="previewLabel">Clip Preview</span>
+      <audio id="audioPreview" controls></audio>
+    </div>
+
+    <div id="status" class="status-line" role="status"></div>
+
+    <section id="resultCard" class="card">
+      <div class="result-topbar">
+        <h2 class="card-title">Analysis Result</h2>
+        <div class="meta-pills">
+          <span id="streamBadge" class="badge latency-badge" style="display:none;"></span>
+          <span id="qualityBadge" class="badge"></span>
+          <span id="latencyBadge" class="badge latency-badge"></span>
+        </div>
+      </div>
+
+      <div class="attr-grid">
+        <div class="attr-box primary-attr">
+          <div class="attr-label">Gender</div>
+          <div class="attr-value-row">
+            <span id="genderPred" class="attr-value">—</span>
+            <span id="genderConf" class="attr-conf">0%</span>
+          </div>
+          <div class="bar-wrap"><div id="genderBar" class="bar-fill"></div></div>
+        </div>
+
+        <div class="attr-box primary-attr">
+          <div class="attr-label">Age Bracket</div>
+          <div class="attr-value-row">
+            <span id="agePred" class="attr-value">—</span>
+            <span id="ageConf" class="attr-conf">0%</span>
+          </div>
+          <div class="bar-wrap"><div id="ageBar" class="bar-fill"></div></div>
+        </div>
+
+        <div class="attr-box primary-attr">
+          <div class="attr-label">Language</div>
+          <div class="attr-value-row">
+            <span id="langPred" class="attr-value">—</span>
+            <span id="langConf" class="attr-conf">0%</span>
+          </div>
+          <div class="bar-wrap"><div id="langBar" class="bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="contact-row">
+        <span>Contact ID: <code id="contactId">—</code></span>
+        <button id="copyBtn" class="ghost" type="button">Copy JSON</button>
+      </div>
+
+      <details>
+        <summary>Response Payload</summary>
+        <pre id="rawJson"></pre>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    const recBtn = document.getElementById("recBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const wsStartBtn = document.getElementById("wsStartBtn");
+    const wsStopBtn = document.getElementById("wsStopBtn");
+    const recTimer = document.getElementById("recTimer");
+    const micMeter = document.getElementById("micMeter");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+    const fileMeta = document.getElementById("fileMeta");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const previewCard = document.getElementById("previewCard");
+    const previewLabel = document.getElementById("previewLabel");
+    const audioPreview = document.getElementById("audioPreview");
+    const statusEl = document.getElementById("status");
+    const resultCard = document.getElementById("resultCard");
+    const streamBadge = document.getElementById("streamBadge");
+    const copyBtn = document.getElementById("copyBtn");
+
+    let mediaRecorder = null;
+    let chunks = [];
+    let timerId = null;
+    let rafId = null;
+    let audioCtx = null;
+    let startTime = 0;
+    let selectedFile = null;
+    let previewUrl = null;
+    let lastJsonText = "";
+    let ws = null;
+    let wsStream = null;
+    let wsProcessor = null;
+    let wsPcmBuffer = [];
+    let wsStopRequested = false;
+
+    function setPreview(blob, label) {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(blob);
+      audioPreview.src = previewUrl;
+      previewLabel.textContent = label;
+      previewCard.style.display = "flex";
+    }
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isError ? "status-line error" : "status-line";
+    }
+
+    async function sendAudio(blob, filename) {
+      setStatus("Running inference...");
+      resultCard.style.display = "none";
+
+      const formData = new FormData();
+      formData.append("audio", blob, filename);
+
+      try {
+        const res = await fetch("/analyze", { method: "POST", body: formData });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderResult(data);
+        setStatus("");
+      } catch (err) {
+        setStatus(`Request failed: ${err.message}`, true);
+      }
+    }
+
+    function renderResult(data) {
+      resultCard.style.display = "block";
+      if (typeof data.chunk_index === "number") {
+        streamBadge.style.display = "inline-flex";
+        const stateLabel = data.is_final ? "Final" : `Live #${data.chunk_index}`;
+        streamBadge.textContent = `${stateLabel} · ${(data.duration_s ?? 0).toFixed(1)}s`;
+      } else {
+        streamBadge.style.display = "none";
+      }
+
+      const q = data.audio_quality || "insufficient";
+      const badge = document.getElementById("qualityBadge");
+      badge.textContent = `Audio Quality: ${q}`;
+      badge.className = `badge q-${q}`;
+
+      document.getElementById("latencyBadge").textContent = `${data.processing_ms ?? 0} ms`;
+
+      const g = data.gender || { prediction: "unknown", confidence: 0 };
+      const pct = Math.round((g.confidence || 0) * 100);
+      document.getElementById("genderPred").textContent = g.prediction;
+      document.getElementById("genderConf").textContent = `${pct}% confidence`;
+      document.getElementById("genderBar").style.width = `${pct}%`;
+
+      const a = data.age_bracket || { prediction: "unknown", confidence: 0 };
+      const agePct = Math.round((a.confidence || 0) * 100);
+      document.getElementById("agePred").textContent = a.prediction;
+      document.getElementById("ageConf").textContent = `${agePct}% confidence`;
+      document.getElementById("ageBar").style.width = `${agePct}%`;
+
+      const l = data.language || { prediction: "unknown", confidence: 0 };
+      const langPct = Math.round((l.confidence || 0) * 100);
+      document.getElementById("langPred").textContent = l.prediction;
+      document.getElementById("langConf").textContent = `${langPct}% confidence`;
+      document.getElementById("langBar").style.width = `${langPct}%`;
+      document.getElementById("contactId").textContent = data.contact_id ?? "—";
+
+      lastJsonText = JSON.stringify(data, null, 2);
+      document.getElementById("rawJson").textContent = lastJsonText;
+    }
+
+    function updateSelectedFile(file) {
+      selectedFile = file;
+      if (file) {
+        const kb = (file.size / 1024).toFixed(1);
+        fileMeta.textContent = `${file.name} (${kb} KB)`;
+        uploadBtn.disabled = false;
+        setPreview(file, `File: ${file.name}`);
+      } else {
+        fileMeta.textContent = "No file selected";
+        uploadBtn.disabled = true;
+      }
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    dropzone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropzone.classList.add("dragover");
+    });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) updateSelectedFile(file);
+    });
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) updateSelectedFile(file);
+    });
+
+    uploadBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      await sendAudio(selectedFile, selectedFile.name);
+    });
+
+    recBtn.addEventListener("click", async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        const drawMeter = () => {
+          analyser.getByteTimeDomainData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) {
+            const v = (dataArray[i] - 128) / 128;
+            sum += v * v;
+          }
+          const rms = Math.sqrt(sum / dataArray.length);
+          const pct = Math.min(100, Math.round(rms * 350));
+          micMeter.style.width = `${pct}%`;
+          rafId = requestAnimationFrame(drawMeter);
+        };
+        drawMeter();
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) chunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+          clearInterval(timerId);
+          cancelAnimationFrame(rafId);
+          micMeter.style.width = "0%";
+          if (audioCtx) {
+            await audioCtx.close().catch(() => {});
+            audioCtx = null;
+          }
+          stream.getTracks().forEach((t) => t.stop());
+
+          const mime = mediaRecorder.mimeType || "audio/webm";
+          const ext = mime.includes("ogg") ? "ogg" : "webm";
+          const blob = new Blob(chunks, { type: mime });
+          setPreview(blob, `Recording (${recTimer.textContent})`);
+          await sendAudio(blob, `recording.${ext}`);
+        };
+
+        mediaRecorder.start();
+        startTime = Date.now();
+        recTimer.classList.add("recording");
+        timerId = setInterval(() => {
+          recTimer.textContent = `${((Date.now() - startTime) / 1000).toFixed(1)}s`;
+        }, 100);
+        recBtn.disabled = true;
+        stopBtn.disabled = false;
+        setStatus("Recording from microphone...");
+      } catch (err) {
+        setStatus(`Microphone error: ${err.message}`, true);
+      }
+    });
+
+    stopBtn.addEventListener("click", () => {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+      }
+      recTimer.classList.remove("recording");
+      recBtn.disabled = false;
+      stopBtn.disabled = true;
+    });
+
+    function downsampleToInt16(float32, srcRate, dstRate) {
+      if (srcRate === dstRate) {
+        const out = new Int16Array(float32.length);
+        for (let i = 0; i < float32.length; i++) {
+          const s = Math.max(-1, Math.min(1, float32[i]));
+          out[i] = s < 0 ? s * 32768 : s * 32767;
+        }
+        return out;
+      }
+      const ratio = srcRate / dstRate;
+      const newLen = Math.max(1, Math.round(float32.length / ratio));
+      const out = new Int16Array(newLen);
+      for (let i = 0; i < newLen; i++) {
+        const pos = i * ratio;
+        const idx = Math.floor(pos);
+        const frac = pos - idx;
+        const s0 = float32[idx] ?? 0;
+        const s1 = float32[Math.min(idx + 1, float32.length - 1)] ?? s0;
+        const s = Math.max(-1, Math.min(1, s0 + frac * (s1 - s0)));
+        out[i] = s < 0 ? s * 32768 : s * 32767;
+      }
+      return out;
+    }
+
+    async function cleanupWsStream() {
+      clearInterval(timerId);
+      recTimer.classList.remove("recording");
+      micMeter.style.width = "0%";
+      if (wsProcessor) {
+        wsProcessor.disconnect();
+        wsProcessor = null;
+      }
+      if (audioCtx) {
+        await audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      if (wsStream) {
+        wsStream.getTracks().forEach((t) => t.stop());
+        wsStream = null;
+      }
+      wsStartBtn.disabled = false;
+      wsStopBtn.disabled = true;
+      recBtn.disabled = false;
+    }
+
+    wsStartBtn.addEventListener("click", async () => {
+      try {
+        wsStopRequested = false;
+        wsStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const proto = location.protocol === "https:" ? "wss://" : "ws://";
+        ws = new WebSocket(`${proto}${location.host}/ws/analyze?format=pcm_s16le&sample_rate=16000`);
+        ws.binaryType = "arraybuffer";
+
+        ws.onmessage = (evt) => {
+          const data = JSON.parse(evt.data);
+          if (wsStopRequested && !data.is_final) return;
+          renderResult(data);
+          if (data.is_final) {
+            setStatus("Live stream complete.");
+            ws.close();
+          }
+        };
+        ws.onerror = () => setStatus("WebSocket connection error.", true);
+
+        await new Promise((resolve, reject) => {
+          ws.onopen = resolve;
+          ws.onerror = reject;
+        });
+
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(wsStream);
+        wsProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+        wsPcmBuffer = [];
+
+        wsProcessor.onaudioprocess = (e) => {
+          if (wsStopRequested || !ws || ws.readyState !== WebSocket.OPEN) return;
+          const input = e.inputBuffer.getChannelData(0);
+          let sum = 0;
+          for (let i = 0; i < input.length; i++) sum += input[i] * input[i];
+          const rms = Math.sqrt(sum / input.length);
+          micMeter.style.width = `${Math.min(100, Math.round(rms * 350))}%`;
+
+          const pcm16 = downsampleToInt16(input, audioCtx.sampleRate, 16000);
+          for (let i = 0; i < pcm16.length; i++) wsPcmBuffer.push(pcm16[i]);
+
+          // Emit 0.5s (8000 samples) chunks over WebSocket
+          if (wsPcmBuffer.length >= 8000) {
+            const chunk = new Int16Array(wsPcmBuffer.splice(0, 8000));
+            ws.send(chunk.buffer);
+          }
+        };
+
+        source.connect(wsProcessor);
+        wsProcessor.connect(audioCtx.destination);
+
+        startTime = Date.now();
+        recTimer.classList.add("recording");
+        timerId = setInterval(() => {
+          recTimer.textContent = `${((Date.now() - startTime) / 1000).toFixed(1)}s`;
+        }, 100);
+        wsStartBtn.disabled = true;
+        wsStopBtn.disabled = false;
+        recBtn.disabled = true;
+        setStatus("Streaming live over WebSocket...");
+      } catch (err) {
+        await cleanupWsStream();
+        setStatus(`Live stream error: ${err.message}`, true);
+      }
+    });
+
+    wsStopBtn.addEventListener("click", async () => {
+      wsStopRequested = true;
+      await cleanupWsStream();
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        if (wsPcmBuffer.length > 0) {
+          ws.send(new Int16Array(wsPcmBuffer.splice(0)).buffer);
+        }
+        ws.send(JSON.stringify({ type: "end" }));
+        setStatus("Finalizing stream...");
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!lastJsonText) return;
+      await navigator.clipboard.writeText(lastJsonText);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.textContent = "Copy JSON"; }, 1200);
+    });
+  </script>
+</body>
+</html>

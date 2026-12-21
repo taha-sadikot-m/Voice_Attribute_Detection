@@ -1,0 +1,209 @@
+[
+  {
+    "dataset": "eval_data",
+    "split": "clean",
+    "n": 20,
+    "p50_ms": 1952.8,
+    "p95_ms": 2103.9,
+    "audio_quality_counts": {
+      "good": 19,
+      "degraded": 1
+    },
+    "attributes": {
+      "gender": {
+        "overall_acc_pct": 90.0,
+        "known_acc_pct": 90.0,
+        "unknown_rate_pct": 0.0,
+        "mean_conf_ok": 0.9983,
+        "mean_conf_err": 0.8366,
+        "ece_all": 0.0821,
+        "ece_known": 0.0821,
+        "reliability_bins_known": [
+          {
+            "range": "0.6-0.8",
+            "count": 1,
+            "avg_conf": 0.676,
+            "accuracy": 0.0
+          },
+          {
+            "range": "0.8-1.0",
+            "count": 19,
+            "avg_conf": 0.998,
+            "accuracy": 0.947
+          }
+        ]
+      },
+      "age_bracket": {
+        "overall_acc_pct": 35.0,
+        "known_acc_pct": 35.0,
+        "unknown_rate_pct": 0.0,
+        "mean_conf_ok": 0.5664,
+        "mean_conf_err": 0.5433,
+        "ece_all": 0.2014,
+        "ece_known": 0.2014,
+        "reliability_bins_known": [
+          {
+            "range": "0.4-0.6",
+            "count": 15,
+            "avg_conf": 0.512,
+            "accuracy": 0.267
+          },
+          {
+            "range": "0.6-0.8",
+            "count": 5,
+            "avg_conf": 0.669,
+            "accuracy": 0.6
+          }
+        ]
+      }
+    }
+  },
+  {
+    "dataset": "eval_data",
+    "split": "degraded",
+    "n": 20,
+    "p50_ms": 1999.8,
+    "p95_ms": 2217.9,
+    "audio_quality_counts": {
+      "degraded": 20
+    },
+    "attributes": {
+      "gender": {
+        "overall_acc_pct": 90.0,
+        "known_acc_pct": 90.0,
+        "unknown_rate_pct": 0.0,
+        "mean_conf_ok": 0.986,
+        "mean_conf_err": 0.8053,
+        "ece_all": 0.0679,
+        "ece_known": 0.0679,
+        "reliability_bins_known": [
+          {
+            "range": "0.6-0.8",
+            "count": 1,
+            "avg_conf": 0.784,
+            "accuracy": 0.0
+          },
+          {
+            "range": "0.8-1.0",
+            "count": 19,
+            "avg_conf": 0.978,
+            "accuracy": 0.947
+          }
+        ]
+      },
+      "age_bracket": {
+        "overall_acc_pct": 40.0,
+        "known_acc_pct": 47.06,
+        "unknown_rate_pct": 15.0,
+        "mean_conf_ok": 0.4881,
+        "mean_conf_err": 0.423,
+        "ece_all": 0.153,
+        "ece_known": 0.1211,
+        "reliability_bins_known": [
+          {
+            "range": "0.2-0.4",
+            "count": 5,
+            "avg_conf": 0.39,
+            "accuracy": 0.4
+          },
+          {
+            "range": "0.4-0.6",
+            "count": 9,
+            "avg_conf": 0.432,
+            "accuracy": 0.333
+          },
+          {
+            "range": "0.6-0.8",
+            "count": 3,
+            "avg_conf": 0.626,
+            "accuracy": 1.0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "dataset": "eval_lang_data",
+    "split": "clean",
+    "n": 20,
+    "p50_ms": 1921.8,
+    "p95_ms": 2087.7,
+    "audio_quality_counts": {
+      "good": 19,
+      "degraded": 1
+    },
+    "attributes": {
+      "language": {
+        "overall_acc_pct": 65.0,
+        "known_acc_pct": 81.25,
+        "unknown_rate_pct": 20.0,
+        "mean_conf_ok": 0.8673,
+        "mean_conf_err": 0.666,
+        "ece_all": 0.1979,
+        "ece_known": 0.1618,
+        "reliability_bins_known": [
+          {
+            "range": "0.4-0.6",
+            "count": 3,
+            "avg_conf": 0.539,
+            "accuracy": 0.667
+          },
+          {
+            "range": "0.6-0.8",
+            "count": 2,
+            "avg_conf": 0.715,
+            "accuracy": 0.0
+          },
+          {
+            "range": "0.8-1.0",
+            "count": 11,
+            "avg_conf": 0.929,
+            "accuracy": 1.0
+          }
+        ]
+      }
+    }
+  },
+  {
+    "dataset": "eval_lang_data",
+    "split": "degraded",
+    "n": 20,
+    "p50_ms": 1948.3,
+    "p95_ms": 2157.6,
+    "audio_quality_counts": {
+      "good": 1,
+      "degraded": 19
+    },
+    "attributes": {
+      "language": {
+        "overall_acc_pct": 30.0,
+        "known_acc_pct": 75.0,
+        "unknown_rate_pct": 60.0,
+        "mean_conf_ok": 0.9031,
+        "mean_conf_err": 0.6997,
+        "ece_all": 0.2511,
+        "ece_known": 0.2117,
+        "reliability_bins_known": [
+          {
+            "range": "0.4-0.6",
+            "count": 1,
+            "avg_conf": 0.543,
+            "accuracy": 0.0
+          },
+          {
+            "range": "0.6-0.8",
+            "count": 2,
+            "avg_conf": 0.781,
+            "accuracy": 1.0
+          },
+          {
+            "range": "0.8-1.0",
+            "count": 5,
+            "avg_conf": 0.943,
+            "accuracy": 0.8
+          }
+        ]
+      }
+    }
+  }
+]

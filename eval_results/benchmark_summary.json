@@ -1,0 +1,158 @@
+[
+  {
+    "model": "dsp-acoustic-baseline (0 MB)",
+    "split": "clean",
+    "n": 240,
+    "accuracy_pct": 75.0,
+    "known_accuracy_pct": 82.19,
+    "unknown_rate_pct": 8.75,
+    "p50_ms": 21.81,
+    "p95_ms": 27.45,
+    "mean_conf_correct": 0.8638,
+    "mean_conf_wrong": 0.6634,
+    "ece": 0.0698,
+    "by_age_bracket_pct": {
+      "18-30": 93.85,
+      "31-45": 78.12,
+      "46-60": 64.18,
+      "60+": 59.09
+    }
+  },
+  {
+    "model": "dsp-acoustic-baseline (0 MB)",
+    "split": "degraded",
+    "n": 240,
+    "accuracy_pct": 69.58,
+    "known_accuracy_pct": 82.27,
+    "unknown_rate_pct": 15.42,
+    "p50_ms": 23.43,
+    "p95_ms": 30.35,
+    "mean_conf_correct": 0.7867,
+    "mean_conf_wrong": 0.6226,
+    "ece": 0.121,
+    "by_age_bracket_pct": {
+      "18-30": 86.15,
+      "31-45": 70.31,
+      "46-60": 59.7,
+      "60+": 59.09
+    }
+  },
+  {
+    "model": "campplus-onnx (29.7 MB)",
+    "split": "clean",
+    "n": 240,
+    "accuracy_pct": 99.17,
+    "known_accuracy_pct": 99.17,
+    "unknown_rate_pct": 0.0,
+    "p50_ms": 53.98,
+    "p95_ms": 284.39,
+    "mean_conf_correct": 0.9907,
+    "mean_conf_wrong": 0.8366,
+    "ece": 0.0052,
+    "by_age_bracket_pct": {
+      "18-30": 100.0,
+      "31-45": 100.0,
+      "46-60": 98.51,
+      "60+": 97.73
+    }
+  },
+  {
+    "model": "campplus-onnx (29.7 MB)",
+    "split": "degraded",
+    "n": 240,
+    "accuracy_pct": 98.33,
+    "known_accuracy_pct": 98.33,
+    "unknown_rate_pct": 0.0,
+    "p50_ms": 52.95,
+    "p95_ms": 277.25,
+    "mean_conf_correct": 0.9783,
+    "mean_conf_wrong": 0.7601,
+    "ece": 0.0213,
+    "by_age_bracket_pct": {
+      "18-30": 98.46,
+      "31-45": 100.0,
+      "46-60": 98.51,
+      "60+": 95.45
+    }
+  },
+  {
+    "model": "ecapa-q8-onnx (16.1 MB)",
+    "split": "clean",
+    "n": 240,
+    "accuracy_pct": 97.5,
+    "known_accuracy_pct": 97.5,
+    "unknown_rate_pct": 0.0,
+    "p50_ms": 90.4,
+    "p95_ms": 96.86,
+    "mean_conf_correct": 0.9775,
+    "mean_conf_wrong": 0.663,
+    "ece": 0.0289,
+    "by_age_bracket_pct": {
+      "18-30": 98.46,
+      "31-45": 98.44,
+      "46-60": 97.01,
+      "60+": 95.45
+    }
+  },
+  {
+    "model": "ecapa-q8-onnx (16.1 MB)",
+    "split": "degraded",
+    "n": 240,
+    "accuracy_pct": 97.5,
+    "known_accuracy_pct": 97.5,
+    "unknown_rate_pct": 0.0,
+    "p50_ms": 92.03,
+    "p95_ms": 156.24,
+    "mean_conf_correct": 0.9761,
+    "mean_conf_wrong": 0.815,
+    "ece": 0.0317,
+    "by_age_bracket_pct": {
+      "18-30": 98.46,
+      "31-45": 98.44,
+      "46-60": 97.01,
+      "60+": 95.45
+    }
+  },
+  {
+    "model": "wav2vec2-6layer-q8-onnx (91.4 MB)",
+    "split": "clean",
+    "n": 240,
+    "accuracy_pct": 97.92,
+    "known_accuracy_pct": 98.33,
+    "unknown_rate_pct": 0.42,
+    "p50_ms": 375.3,
+    "p95_ms": 2405.41,
+    "mean_conf_correct": 0.9614,
+    "mean_conf_wrong": 0.7481,
+    "ece": 0.0247,
+    "by_age_bracket_pct": {
+      "18-30": 98.46,
+      "31-45": 96.88,
+      "46-60": 98.51,
+      "60+": 97.73
+    },
+    "age_mae_years": 10.08,
+    "age_bracket_accuracy_pct": 47.08
+  },
+  {
+    "model": "wav2vec2-6layer-q8-onnx (91.4 MB)",
+    "split": "degraded",
+    "n": 240,
+    "accuracy_pct": 95.83,
+    "known_accuracy_pct": 95.83,
+    "unknown_rate_pct": 0.0,
+    "p50_ms": 373.74,
+    "p95_ms": 400.64,
+    "mean_conf_correct": 0.9536,
+    "mean_conf_wrong": 0.7801,
+    "ece": 0.013,
+    "by_age_bracket_pct": {
+      "18-30": 100.0,
+      "31-45": 100.0,
+      "46-60": 95.52,
+      "60+": 84.09
+    },
+    "age_mae_years": 13.51,
+    "age_bracket_accuracy_pct": 34.17
+  }
+]

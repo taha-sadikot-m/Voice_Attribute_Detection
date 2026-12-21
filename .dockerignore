@@ -1,0 +1,10 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+eval_data/
+eval_lang_data/
+eval_results/*.csv
+.env
