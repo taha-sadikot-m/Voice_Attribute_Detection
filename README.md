@@ -6,6 +6,16 @@ Low-latency FastAPI + ONNX Runtime service (with a browser UI) that infers **cal
 
 ---
 
+## Web UI
+
+### Live Streaming & Attribute Results
+![Caller Attribute Inference Web UI](images/Screenshot%202026-12-21%20231530.png)
+
+### Expanded JSON Response Payload (`WS /ws/analyze`)
+![Expanded JSON Response Payload](images/Screenshot%202026-12-21%20231548.png)
+
+---
+
 ## Architecture & Model Choices
 
 | Component | Implementation | Footprint / Latency |
@@ -137,6 +147,7 @@ curl -F "audio=@samples/sample.wav" http://localhost:8000/analyze
 │   ├── benchmark_language.py     # 5-model spoken language comparison benchmark
 │   └── eval_harness.py           # Unified production accuracy + ECE calibration harness
 ├── eval_results/            # Saved Markdown & JSON benchmark reports
+├── images/                  # Web UI screenshots
 ├── tests/                   # 16 unit, integration, and WebSocket streaming tests
 ├── REPORT.md                # Full methodology, dataset selection, denoising ablation & findings
 ├── Dockerfile               # Python 3.12-slim + ffmpeg + pre-cached public ONNX weights
